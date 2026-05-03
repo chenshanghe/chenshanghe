@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Invoice {
+  id             String        @id @default(cuid())
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  fileName       String
+  filePath       String
+  fileType       String
+
+  ocrStatus      String        @default("PENDING")
+  ocrRawResponse String?
+
+  invoiceStatus  String        @default("PENDING")
+  invoiceCode    String?
+  invoiceNumber  String?
+  invoiceDate    String?
+  invoiceType    String?
+
+  vendorName     String?
+  vendorTaxId    String?
+  vendorAddress  String?
+  vendorBank     String?
+
+  buyerName      String?
+  buyerTaxId     String?
+  buyerAddress   String?
+  buyerBank      String?
+
+  subtotal       Float?
+  taxRate        String?
+  taxAmount      Float?
+  totalAmount    Float?
+  remarks        String?
+
+  lineItems      LineItem[]
+}
+
+model LineItem {
+  id            String   @id @default(cuid())
+  invoiceId     String
+  invoice       Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  name          String
+  specification String?
+  unit          String?
+  quantity      Float?
+  unitPrice     Float?
+  amount        Float?
+  taxRate       String?
+  taxAmount     Float?
+}
